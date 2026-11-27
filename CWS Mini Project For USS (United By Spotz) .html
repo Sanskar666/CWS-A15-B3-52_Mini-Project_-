@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>United by Sportz — Find your match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --black:#05100b;
+    --surface:#0c1f17;
+    --surface-2:#132b20;
+    --line: rgba(149,213,178,.16);
+    --green:#2fbf71;
+    --green-bright:#5be08a;
+    --green-dim:#1b4332;
+    --mint:#95d5b2;
+    --text:#eafaf0;
+    --muted:#7fa48f;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  html{scroll-behavior:smooth; scroll-padding-top: calc(72px + env(safe-area-inset-top,0px));}
+  body{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(47,191,113,.16), transparent 60%),
+      radial-gradient(800px 500px at -10% 30%, rgba(47,191,113,.10), transparent 60%),
+      var(--black);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    padding-top: env(safe-area-inset-top,0px);
+    padding-bottom: env(safe-area-inset-bottom,0px);
+    overflow-x:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:1040;background:var(--black);}
+  h1,h2,h3,.brand,.nav-link,.btn{font-family:'Oswald',sans-serif;}
+  a{color:var(--green-bright);}
+  ::selection{background:var(--green); color:#04100b;}
+
+  /* nav */
+  .navbar{
+    background:var(--black)!important;
+    border-bottom:2px solid var(--line);
+    top:env(safe-area-inset-top,0px);
+  }
+  .brand{letter-spacing:.5px; font-weight:700; color:var(--text)!important;}
+  .brand span{color:var(--green-bright);}
+  .nav-link{color:var(--mint)!important; font-weight:500; font-size:.95rem;}
+  .nav-link:hover{color:var(--green-bright)!important;}
+
+  /* hero */
+  .hero{
+    min-height:88vh;
+    display:flex; align-items:center;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .hero-eyebrow{color:var(--green-bright); font-weight:600; font-size:.85rem; letter-spacing:.4px;}
+  .hero h1{
+    font-size:clamp(2.4rem,6vw,4.2rem);
+    line-height:1.03;
+    font-weight:700;
+    margin: .4rem 0 1.1rem;
+  }
+  .hero h1 em{font-style:normal; color:var(--green-bright);}
+  .hero p.lead{color:var(--mint); max-width:46ch; font-size:1.08rem;}
+
+  .search-wrap{
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:6px;
+    padding:10px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  .search-wrap .form-control, .search-wrap .form-select{
+    background:transparent; border:none; color:var(--text); font-size:1.02rem;
+  }
+  .search-wrap .form-control::placeholder{color:var(--muted);}
+  .search-wrap .form-control:focus, .search-wrap .form-select:focus{box-shadow:none; background:transparent; color:var(--text);}
+  .search-wrap select option{background:var(--surface);}
+  .btn-field{
+    background:var(--green); border:2px solid var(--green); color:#04100b; font-weight:700;
+    letter-spacing:.3px; padding:.6rem 1.3rem; border-radius:3px;
+  }
+  .btn-field:hover{background:var(--green-bright); border-color:var(--green-bright); color:#04100b;}
+  .btn-outline-field{
+    border:2px solid var(--green); color:var(--mint); background:var(--surface-2);
+    font-weight:600; border-radius:3px;
+  }
+  .btn-outline-field:hover{background:var(--green); color:#04100b;}
+
+  .stat-rail{display:flex; gap:2.2rem; margin-top:2.2rem; flex-wrap:wrap;}
+  .stat-rail b{font-size:1.6rem; color:var(--green-bright); display:block; line-height:1;}
+  .stat-rail span{color:var(--muted); font-size:.85rem;}
+
+  .field-lines{
+    position:absolute; inset:0; z-index:-1; opacity:.5;
+    background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 90px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%, black 80%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, black 30%, black 80%, transparent);
+  }
+
+  /* sections */
+  section{padding:4.2rem 0;}
+  .section-tag{color:var(--green-bright); font-weight:600; font-size:.85rem;}
+  .section-title{font-size:clamp(1.6rem,3.4vw,2.3rem); font-weight:600; margin-bottom:.4rem;}
+  .section-sub{color:var(--muted); max-width:60ch;}
+
+  /* sport cards */
+  .sport-scroller{
+    display:flex; gap:1rem; overflow-x:auto; padding:1.6rem 0 1.2rem; scroll-snap-type:x proximity;
+  }
+  .sport-scroller::-webkit-scrollbar{height:6px;}
+  .sport-scroller::-webkit-scrollbar-thumb{background:var(--green-dim); border-radius:6px;}
+  .sport-card{
+    scroll-snap-align:start;
+    flex:0 0 190px;
+    background:var(--surface);
+    border:2px solid var(--line);
+    border-radius:6px;
+    padding:1.3rem 1.1rem;
+    transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .sport-card:hover{transform:translateY(-6px); border-color:var(--green); background:var(--surface-2);}
+  .sport-card .ic{font-size:1.9rem;}
+  .sport-card h3{font-size:1.05rem; margin:.6rem 0 .15rem; font-weight:600;}
+  .sport-card small{color:var(--muted);}
+
+  /* player cards */
+  .player-card{
+    background:var(--surface); border:2px solid var(--line); border-radius:6px;
+    padding:1.3rem; height:100%;
+  }
+  .avatar{
+    width:52px; height:52px; border-radius:50%;
+    background:linear-gradient(135deg, var(--green), var(--green-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:#04100b; font-size:1.05rem; flex-shrink:0;
+  }
+  .player-card .pname{font-weight:600; margin-bottom:0;}
+  .player-card .psport{color:var(--green-bright); font-size:.82rem;}
+  .player-card .pbio{color:var(--mint); font-size:.92rem; margin:.7rem 0;}
+  .badge-level{
+    background:var(--green-dim); color:var(--mint); font-weight:500;
+    border-radius:20px; padding:.25rem .7rem; font-size:.75rem;
+  }
+  .loc{color:var(--muted); font-size:.82rem;}
+
+  footer{border-top:1px solid var(--line); color:var(--muted); padding:2.2rem 0;}
+
+  .nav-tabs{border-bottom:2px solid var(--line);}
+  .nav-tabs .nav-link{color:var(--muted); background:transparent; border:none; border-bottom:3px solid transparent; border-radius:0; font-family:'Oswald',sans-serif; font-weight:600;}
+  .nav-tabs .nav-link.active{color:var(--green-bright); border-bottom:3px solid var(--green-bright);}
+  .form-control, .form-select{
+    background:var(--black); border:1px solid var(--line); color:var(--text);
+  }
+  .form-control:focus, .form-select:focus{
+    background:var(--black); color:var(--text); border-color:var(--green); box-shadow:0 0 0 .2rem rgba(47,191,113,.2);
+  }
+  .form-label{color:var(--mint); font-size:.88rem;}
+
+  .match-chip{
+    background:var(--surface-2); border:2px solid var(--line); border-radius:4px;
+    padding:.8rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:1rem;
+  }
+
+  :focus-visible{outline:2px solid var(--green-bright); outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;} }
+  @media (max-width:767px){ .hero{min-height:auto; padding:3rem 0;} .stat-rail{gap:1.4rem;} }
+
+  /* ---------- CSS-only interactivity (no JavaScript) ---------- */
+  .css-toggle{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  label[for]{ cursor:pointer; }
+
+  /* mobile nav */
+  @media (max-width:991.98px){
+    #nav.collapse{ display:none; }
+    body:has(#navToggle:checked) #nav{ display:block; }
+  }
+
+  /* sport filter */
+  .player-col{ display:block; }
+  body:has(#filter-cricket:checked) .player-col:not([data-sport="Cricket"]){ display:none; }
+  body:has(#filter-football:checked) .player-col:not([data-sport="Football"]){ display:none; }
+  body:has(#filter-mma:checked) .player-col:not([data-sport="MMA"]){ display:none; }
+  body:has(#filter-ufc:checked) .player-col:not([data-sport="UFC"]){ display:none; }
+  body:has(#filter-moto:checked) .player-col:not([data-sport="Moto Sports"]){ display:none; }
+  body:has(#filter-basketball:checked) .player-col:not([data-sport="Basketball"]){ display:none; }
+  body:has(#filter-badminton:checked) .player-col:not([data-sport="Badminton"]){ display:none; }
+  body:has(#filter-tennis:checked) .player-col:not([data-sport="Tennis"]){ display:none; }
+  body:has(#filter-volleyball:checked) .player-col:not([data-sport="Volleyball"]){ display:none; }
+  body:has(#filter-rugby:checked) .player-col:not([data-sport="Rugby"]){ display:none; }
+  body:has(#filter-tt:checked) .player-col:not([data-sport="Table Tennis"]){ display:none; }
+  body:has(#filter-kabaddi:checked) .player-col:not([data-sport="Kabaddi"]){ display:none; }
+  body:has(#filter-cricket:checked) label[for="filter-cricket"],
+  body:has(#filter-football:checked) label[for="filter-football"],
+  body:has(#filter-mma:checked) label[for="filter-mma"],
+  body:has(#filter-ufc:checked) label[for="filter-ufc"],
+  body:has(#filter-moto:checked) label[for="filter-moto"],
+  body:has(#filter-basketball:checked) label[for="filter-basketball"],
+  body:has(#filter-badminton:checked) label[for="filter-badminton"],
+  body:has(#filter-tennis:checked) label[for="filter-tennis"],
+  body:has(#filter-volleyball:checked) label[for="filter-volleyball"],
+  body:has(#filter-rugby:checked) label[for="filter-rugby"],
+  body:has(#filter-tt:checked) label[for="filter-tt"],
+  body:has(#filter-kabaddi:checked) label[for="filter-kabaddi"]{
+    border-color:var(--green-bright); background:var(--surface-2); box-shadow:0 0 0 1px var(--green-bright) inset;
+  }
+
+  /* booking tabs */
+  label.tab-link{ display:inline-block; padding:.5rem 1rem; border-bottom:3px solid transparent; font-family:'Oswald',sans-serif; font-weight:600; color:var(--muted); }
+  body:has(#tab-upcoming:checked) label[for="tab-upcoming"]{ color:var(--green-bright); border-bottom-color:var(--green-bright); }
+  body:has(#tab-past:checked) label[for="tab-past"]{ color:var(--green-bright); border-bottom-color:var(--green-bright); }
+  .upcoming-list{ display:flex; flex-direction:column; gap:.5rem; }
+  .past-list{ display:none; flex-direction:column; gap:.5rem; }
+  body:has(#tab-past:checked) .upcoming-list{ display:none; }
+  body:has(#tab-past:checked) .past-list{ display:flex; }
+
+  /* host a match popup (CSS-only modal) */
+  .modal-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:2000; align-items:center; justify-content:center; padding:1rem; }
+  body:has(#hostToggle:checked) .modal-overlay{ display:flex; }
+  .modal-box{ background:var(--surface); border:2px solid var(--line); border-radius:8px; max-width:480px; width:100%; padding:1.5rem; max-height:90vh; overflow-y:auto; }
+  .modal-box h5{ font-family:'Oswald',sans-serif; font-weight:700; font-size:1.3rem; position:relative; padding-top:12px; margin-bottom:.3rem; }
+  .modal-box h5::before{ content:""; position:absolute; left:0; top:0; width:60px; height:4px; background:var(--green); }
+
+  /* star picker (visual only) */
+  .star-picker{ display:flex; flex-direction:row-reverse; justify-content:flex-end; gap:.15rem; }
+  .star-picker input{ display:none; }
+  .star-picker label{ font-size:1.6rem; color:var(--line); }
+  .star-picker input:checked ~ label,
+  .star-picker label:hover,
+  .star-picker label:hover ~ label{ color:var(--green-bright); }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand brand d-flex align-items-center gap-2" href="#top">
+      UB<span>S</span>
+      <small class="d-none d-md-inline" style="color:var(--muted); font-weight:500; font-family:'Inter',sans-serif; font-size:.7rem; letter-spacing:.3px;">United by Sportz</small>
+    </a>
+    <input type="checkbox" id="navToggle" class="css-toggle">
+    <label for="navToggle" class="navbar-toggler" style="border-color:var(--line); border:1px solid var(--line); border-radius:4px; padding:.25rem .6rem;">
+      <span class="navbar-toggler-icon" style="filter:invert(1);"></span>
+    </label>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-lg-3">
+        <li class="nav-item"><a class="nav-link" href="#sports">Sports</a></li>
+        <li class="nav-item"><a class="nav-link" href="#players">Find players</a></li>
+        <li class="nav-item"><a class="nav-link" href="#matches">Bookings</a></li>
+        <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="field-lines"></div>
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-eyebrow">No team? No problem.</div>
+        <h1>Find people who<br>play <em>your</em> sport.</h1>
+        <p class="lead">Pick a sport, find nearby players who want the same game, then lock in the time, venue and who's covering the fee — together.</p>
+
+        <div class="search-wrap d-flex flex-column flex-md-row gap-2 mt-4">
+          <input type="text" class="form-control" placeholder="Search a sport or a name, e.g. &quot;Football&quot;">
+          <select class="form-select" style="max-width:180px;">
+            <option value="">Any area</option>
+            <option>Andheri</option>
+            <option>Koramangala</option>
+            <option>Hauz Khas</option>
+            <option>Gachibowli</option>
+            <option>Salt Lake</option>
+            <option>Viman Nagar</option>
+            <option>Sadar, Nagpur</option>
+            <option>Dharampeth, Nagpur</option>
+            <option>Sitabuldi, Nagpur</option>
+            <option>Civil Lines, Nagpur</option>
+            <option>Manish Nagar, Nagpur</option>
+          </select>
+          <button class="btn btn-field">Search</button>
+          <input type="checkbox" id="hostToggle" class="css-toggle">
+          <label for="hostToggle" class="btn btn-outline-field">Host a match</label>
+        </div>
+
+        <div class="stat-rail">
+          <div><b>14</b><span>players online</span></div>
+          <div><b>12</b><span>sports covered</span></div>
+          <div><b>11</b><span>open match slots today</span></div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="player-card" style="border-color:var(--green);">
+          <div class="d-flex gap-3 align-items-center">
+            <div class="avatar">RK</div>
+            <div>
+              <p class="pname mb-0">Rahul K.</p>
+              <div class="psport">🏏 Cricket · Opening batter</div>
+            </div>
+          </div>
+          <p class="pbio">"Need 6 more for a Sunday morning match — ground's already booked, just need the squad."</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="loc">📍 Andheri, 2.1 km away</span>
+            <span class="badge-level">Intermediate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="sports">
+  <div class="container">
+    <div class="section-tag">Step one</div>
+    <h2 class="section-title">Pick a sport</h2>
+    <p class="section-sub">Scroll sideways through the list to see who's into each sport right now.</p>
+    <div class="sport-scroller">
+      <input type="radio" name="sportFilter" id="filter-all" class="css-toggle" checked>
+      <input type="radio" name="sportFilter" id="filter-cricket" class="css-toggle">
+      <label for="filter-cricket" class="sport-card"><div class="ic">🏏</div><h3>Cricket</h3><small>2 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-football" class="css-toggle">
+      <label for="filter-football" class="sport-card"><div class="ic">⚽</div><h3>Football</h3><small>2 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-mma" class="css-toggle">
+      <label for="filter-mma" class="sport-card"><div class="ic">🥋</div><h3>MMA</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-ufc" class="css-toggle">
+      <label for="filter-ufc" class="sport-card"><div class="ic">🥊</div><h3>UFC</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-moto" class="css-toggle">
+      <label for="filter-moto" class="sport-card"><div class="ic">🏍️</div><h3>Moto Sports</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-basketball" class="css-toggle">
+      <label for="filter-basketball" class="sport-card"><div class="ic">🏀</div><h3>Basketball</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-badminton" class="css-toggle">
+      <label for="filter-badminton" class="sport-card"><div class="ic">🏸</div><h3>Badminton</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-tennis" class="css-toggle">
+      <label for="filter-tennis" class="sport-card"><div class="ic">🎾</div><h3>Tennis</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-volleyball" class="css-toggle">
+      <label for="filter-volleyball" class="sport-card"><div class="ic">🏐</div><h3>Volleyball</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-rugby" class="css-toggle">
+      <label for="filter-rugby" class="sport-card"><div class="ic">🏉</div><h3>Rugby</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-tt" class="css-toggle">
+      <label for="filter-tt" class="sport-card"><div class="ic">🏓</div><h3>Table Tennis</h3><small>1 nearby</small></label>
+      <input type="radio" name="sportFilter" id="filter-kabaddi" class="css-toggle">
+      <label for="filter-kabaddi" class="sport-card"><div class="ic">🤼</div><h3>Kabaddi</h3><small>1 nearby</small></label>
+    </div>
+  </div>
+</section>
+
+<section id="players" style="background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-2">
+      <div>
+        <div class="section-tag">Step two</div>
+        <h2 class="section-title">Players around you</h2>
+        <p class="section-sub mb-0">Tap a sport card above to filter.</p>
+      </div>
+      <label for="filter-all" class="btn btn-outline-field btn-sm">Clear filter</label>
+    </div>
+    <div class="row g-3 mt-2">
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Cricket"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">RK</div><div><p class="pname">Rahul K.</p><div class="psport">🏏 Cricket</div></div></div>
+        <p class="pbio">"Need 6 more for a Sunday morning match — ground's already booked."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Andheri, 2.1 km away</span><span class="badge-level">Intermediate</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Football"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">MS</div><div><p class="pname">Meera S.</p><div class="psport">⚽ Football</div></div></div>
+        <p class="pbio">"New to the area, looking for a casual 5-a-side group."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Koramangala, 1.4 km away</span><span class="badge-level">Beginner</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="MMA"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">DP</div><div><p class="pname">Devraj P.</p><div class="psport">🥋 MMA</div></div></div>
+        <p class="pbio">"Sparring partner wanted, 2-3 evenings a week."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Hauz Khas, 3.8 km away</span><span class="badge-level">Advanced</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="UFC"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">AT</div><div><p class="pname">Aisha T.</p><div class="psport">🥊 UFC</div></div></div>
+        <p class="pbio">"Training for an amateur card, need pad-holding partners."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Gachibowli, 0.9 km away</span><span class="badge-level">Intermediate</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Moto Sports"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">VN</div><div><p class="pname">Vikram N.</p><div class="psport">🏍️ Moto Sports</div></div></div>
+        <p class="pbio">"Track day this weekend, riding in a group is safer and more fun."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Viman Nagar, 5.2 km away</span><span class="badge-level">Advanced</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Basketball"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">PD</div><div><p class="pname">Priya D.</p><div class="psport">🏀 Basketball</div></div></div>
+        <p class="pbio">"3v3 pickup every evening, need two more shooters."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Salt Lake, 1.1 km away</span><span class="badge-level">Intermediate</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Badminton"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">AV</div><div><p class="pname">Arjun V.</p><div class="psport">🏸 Badminton</div></div></div>
+        <p class="pbio">"Court booked for Saturdays, looking for a regular doubles pair."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Andheri, 2.6 km away</span><span class="badge-level">Beginner</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Tennis"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">SR</div><div><p class="pname">Sana R.</p><div class="psport">🎾 Tennis</div></div></div>
+        <p class="pbio">"Looking for a hitting partner, weekday mornings."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Koramangala, 4.0 km away</span><span class="badge-level">Advanced</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Volleyball"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">KM</div><div><p class="pname">Kabir M.</p><div class="psport">🏐 Volleyball</div></div></div>
+        <p class="pbio">"Beach volleyball crew forming, need 4 more players."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Hauz Khas, 3.2 km away</span><span class="badge-level">Intermediate</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Rugby"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">FI</div><div><p class="pname">Farah I.</p><div class="psport">🏉 Rugby</div></div></div>
+        <p class="pbio">"Touch rugby, no experience needed, just show up."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Gachibowli, 2.3 km away</span><span class="badge-level">Beginner</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Table Tennis"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">NV</div><div><p class="pname">Nisha V.</p><div class="psport">🏓 Table Tennis</div></div></div>
+        <p class="pbio">"Club table free on weekends, looking for regulars."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Viman Nagar, 1.8 km away</span><span class="badge-level">Intermediate</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Kabaddi"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">OS</div><div><p class="pname">Omkar S.</p><div class="psport">🤼 Kabaddi</div></div></div>
+        <p class="pbio">"Local league forming a team, raiders and defenders both welcome."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Salt Lake, 2.9 km away</span><span class="badge-level">Advanced</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4 player-col" data-sport="Cricket"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">TJ</div><div><p class="pname">Tanvi J.</p><div class="psport">🏏 Cricket</div></div></div>
+        <p class="pbio">"Tennis-ball cricket, evenings only, very casual."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Koramangala, 3.5 km away</span><span class="badge-level">Beginner</span></div>
+      </div></div>
+
+      <div class="col-md-6 col-lg-4"><div class="player-card">
+        <div class="d-flex gap-3 align-items-center"><div class="avatar">RB</div><div><p class="pname">Rohan B.</p><div class="psport">⚽ Football</div></div></div>
+        <p class="pbio">"Competitive 7-a-side, trials this Friday."</p>
+        <div class="d-flex justify-content-between align-items-center"><span class="loc">📍 Andheri, 0.6 km away</span><span class="badge-level">Advanced</span></div>
+      </div></div>
+
+    </div>
+  </div>
+</section>
+
+<section id="matches" style="background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container">
+    <div class="section-tag">Step three</div>
+    <h2 class="section-title">Your account &amp; bookings</h2>
+    <p class="section-sub">Host a match from the search bar above, and it lands here — sorted into upcoming and past, alongside your recent sign-ins.</p>
+
+    <div class="row g-4 mt-1">
+      <div class="col-lg-4">
+        <div class="player-card">
+          <h3 class="h6 mb-3" style="font-family:'Oswald',sans-serif;">Recent logins</h3>
+          <div class="d-flex flex-column gap-2">
+            <div class="d-flex justify-content-between loc" style="border-bottom:1px solid var(--line); padding-bottom:.4rem;">
+              <span>Current session</span><span>25 Nov 2026, 2:10 PM</span>
+            </div>
+            <div class="d-flex justify-content-between loc" style="border-bottom:1px solid var(--line); padding-bottom:.4rem;">
+              <span>Signed in</span><span>24 Nov 2026, 7:45 PM</span>
+            </div>
+            <div class="d-flex justify-content-between loc">
+              <span>Signed in</span><span>22 Nov 2026, 9:05 AM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <ul class="nav nav-tabs">
+          <li class="nav-item"><button class="nav-link active">Upcoming</button></li>
+          <li class="nav-item"><button class="nav-link">Past</button></li>
+        </ul>
+        <div class="d-flex flex-column gap-2 mt-3">
+          <div class="match-chip">
+            <div>
+              <span class="badge-level" style="margin-right:.5rem;">Upcoming</span>
+              <span class="badge-level" style="margin-right:.5rem; background:var(--green); color:#04100b;">Hosting</span>
+              <b>You · hosting (needs 6 players)</b> · Football — Turf 11, Andheri · Andheri<br>
+              <span class="loc">28 Nov 2026, 6:00 PM · Split equally</span>
+            </div>
+            <button class="btn btn-sm btn-outline-field">Remove</button>
+          </div>
+          <div class="match-chip">
+            <div>
+              <span class="badge-level" style="margin-right:.5rem;">Past</span>
+              <span class="badge-level" style="margin-right:.5rem; background:var(--green); color:#04100b;">Hosting</span>
+              <b>You · hosting (needs 4 players)</b> · Cricket — Civil Lines Ground · Civil Lines, Nagpur<br>
+              <span class="loc">10 Nov 2026, 7:00 AM · Ground is free</span>
+            </div>
+            <button class="btn btn-sm btn-outline-field">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="container">
+    <div class="section-tag">Step four</div>
+    <h2 class="section-title">Reviews &amp; feedback</h2>
+    <p class="section-sub">See what people say after a match, and rate your own.</p>
+
+    <div class="row g-4 mt-1">
+      <div class="col-lg-5">
+        <div class="player-card">
+          <h3 class="h6 mb-1" style="font-family:'Oswald',sans-serif;">Leave feedback</h3>
+          <p class="section-sub mb-3" style="font-size:.85rem;">Rate your last match.</p>
+          <div class="mb-2">
+            <span style="font-size:1.5rem; color:var(--green-bright);">★★★★★</span>
+          </div>
+          <input type="text" class="form-control mb-2" placeholder="Your name (optional)">
+          <textarea class="form-control mb-3" rows="3" placeholder="How did the match go?"></textarea>
+          <button class="btn btn-field w-100">Post feedback</button>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <b style="font-size:2.2rem; color:var(--green-bright); font-family:'Oswald',sans-serif;">4.7</b>
+          <div>
+            <div style="color:var(--green-bright);">★★★★★</div>
+            <span class="loc">3 reviews</span>
+          </div>
+        </div>
+        <div class="d-flex flex-column gap-2" style="max-height:360px; overflow-y:auto;">
+          <div class="match-chip" style="align-items:flex-start;">
+            <div>
+              <div><span style="color:var(--green-bright);">★★★★★</span> <b style="margin-left:.3rem;">Rahul K.</b></div>
+              <p class="pbio mb-0">"Great turf game, everyone showed up on time and the fare split was fair."</p>
+            </div>
+            <span class="loc" style="white-space:nowrap;">10 Nov 2026</span>
+          </div>
+          <div class="match-chip" style="align-items:flex-start;">
+            <div>
+              <div><span style="color:var(--green-bright);">★★★★</span><span style="color:var(--line);">★</span> <b style="margin-left:.3rem;">Meera S.</b></div>
+              <p class="pbio mb-0">"Fun 5-a-side, would play with this group again."</p>
+            </div>
+            <span class="loc" style="white-space:nowrap;">8 Nov 2026</span>
+          </div>
+          <div class="match-chip" style="align-items:flex-start;">
+            <div>
+              <div><span style="color:var(--green-bright);">★★★★★</span> <b style="margin-left:.3rem;">Devraj P.</b></div>
+              <p class="pbio mb-0">"Solid sparring session, good energy from everyone."</p>
+            </div>
+            <span class="loc" style="white-space:nowrap;">2 Nov 2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>United by Sportz (UBS) — meet, match, play.</span>
+    <span>Built for people without a full team yet.</span>
+  </div>
+</footer>
+
+</body>
+</html>
